@@ -36,7 +36,7 @@ def chat():
                 continue
             if len(text) > 0:
                  response = agent_services.ollama_chat(text,session,user_id)
-                 print(f"\n[cyan]Bot:[/cyan]",end="\n", flush=True)
+                 print(f"\n[bold cyan]Bot:[/bold cyan]",end="\n", flush=True)
                  print(response, end="\n", flush=True)
                  continue
            
