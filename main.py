@@ -23,7 +23,7 @@ def chat():
 
     try:
         while True:
-            print("[green]You: [/green]", end="\n", flush=True)
+            print("\n[green]You: [/green]", end="\n", flush=True)
             text = input()
             if text.lower() in ["exit", "quit"]:
                 print(goodbye_message)
@@ -36,7 +36,7 @@ def chat():
                 continue
             if len(text) > 0:
                  response = agent_services.ollama_chat(text,session,user_id)
-                 print(f"[cyan]Bot:[/cyan]",end="\n", flush=True)
+                 print(f"\n[cyan]Bot:[/cyan]",end="\n", flush=True)
                  print(response, end="\n", flush=True)
                  continue
            
