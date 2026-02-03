@@ -1,7 +1,9 @@
+import os
 import typer
 import uuid
 from rich import print
 from config.command_messages import welcome_message, goodbye_message
+from agent.services import AgentServices
 
 app = typer.Typer()
 session = str(uuid.uuid4())
@@ -15,6 +17,7 @@ def hello(name: str):
 def chat():
  
     print(welcome_message)
+    agent = AgentServices(model=os.getenv("MODEL_NAME", "llama3.2"),tools=[])
 
     try:
         while True:
@@ -28,7 +31,10 @@ def chat():
             if text.lower() == "user-id":
                 print(f"User ID: [bold white]{user_id}[/bold white]")
                 continue
-            print(f"Echo: {text}")
+            if len(text) > 0:
+                 response = agent.ollama_chat(text,session,user_id)
+                 print(f"[cyan]Assistant:[/cyan] \n {response}")
+           
     except KeyboardInterrupt:
         print(goodbye_message)
 
