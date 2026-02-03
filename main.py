@@ -1,6 +1,7 @@
 import typer
 import uuid
 from rich import print
+from config.command_messages import welcome_message, goodbye_message
 
 app = typer.Typer()
 session = str(uuid.uuid4())
@@ -13,13 +14,13 @@ def hello(name: str):
 @app.command()
 def chat():
  
-    print("Chat started. Type 'exit' or 'quit' to stop.")
+    print(welcome_message)
 
     try:
         while True:
             text = input("You: ")
             if text.lower() in ["exit", "quit"]:
-                print("\n[green]Goodbye!👋[/green]")
+                print(goodbye_message)
                 break
             if text.lower() == "session-id":
                 print(f"Session ID: [bold white]{session}[/bold white]")
@@ -29,7 +30,7 @@ def chat():
                 continue
             print(f"Echo: {text}")
     except KeyboardInterrupt:
-        print("\n[green]Goodbye!👋[/green]")
+        print(goodbye_message)
 
 
 @app.command()
@@ -39,12 +40,12 @@ def chat_with_image():
         while True:
             text = input("You: ")
             if text.lower() in ["exit", "quit"]:
-                print("\n[green]Goodbye!👋[/green]")
+                print(goodbye_message)
                 break
 
             print(f"Echo: {text}")
     except KeyboardInterrupt:
-        print("\n[green]Goodbye!👋[/green]")
+        print(goodbye_message)
 
 @app.command()
 def session_id():
