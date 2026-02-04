@@ -7,6 +7,8 @@ from config.command_messages import welcome_message, goodbye_message
 from agent.services import AgentServices
 from tools.tools import Tools
 from tools.images_generator.services import ImageGeneratorServices
+from term_image.image import from_file
+
 
 load_dotenv()
 app = typer.Typer()
@@ -73,6 +75,15 @@ def chat_with_image():
                  continue
     except KeyboardInterrupt:
         print(goodbye_message)
+
+@app.command()
+def show_image(image_path: str):
+        """Affiche l'image en couleur dans le terminal"""
+        try:
+            image = from_file(image_path)
+            image.draw()
+        except Exception as e:
+            print(f"❌ Erreur d'affichage : {e}")
 
 @app.command()
 def session_id():
