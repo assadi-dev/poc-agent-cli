@@ -40,11 +40,11 @@ class ImageGeneratorServices:
         
         # Memory optimizations
         try:
-            self.pipe.enable_model_cpu_offload()
-            print("✅ Model CPU offload enabled")
-        except AttributeError:
             self.pipe.to("cuda")
-            print("⚠️ Sequential offload not available, moving to CUDA")
+            print("✅ Model cuda enabled")
+        except AttributeError:
+            self.pipe.enable_model_cpu_offload()
+            print("⚠️ Sequential cuda not available, moving to CPU")
 
         try:
             self.pipe.enable_vae_tiling()
