@@ -28,10 +28,34 @@ class ImageGeneratorServices:
         except Exception as e:
             print(f"❌ Erreur d'affichage : {e}")
     def init_pipe(self):
-        self.pipe = ZImagePipeline.from_pretrained(self.model_name, torch_dtype=torch.bfloat16,  low_cpu_mem_usage=False)
-        self.pipe = self.pipe.to("cuda")
-    
+        if hasattr(self, 'pipe') and self.pipe is not None:
+            return
+        
+        print("🚀 Initializing Pipeline...")
+        self.pipe = ZImagePipeline.from_pretrained(
+            self.model_name, 
+            torch_dtype=torch.bfloat16,  
+            low_cpu_mem_usage=True
+        )
+        
+        # Memory optimizations
+        try:
+            self.pipe.enable_model_cpu_offload()
+            print("✅ Model CPU offload enabled")
+        except AttributeError:
+            self.pipe.to("cuda")
+            print("⚠️ Sequential offload not available, moving to CUDA")
+
+        try:
+            self.pipe.enable_vae_tiling()
+            print("✅ VAE tiling enabled")
+        except AttributeError:
+            pass
+
     def generate(self, query:str):
+        # Clear cache before starting
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
 
         n_steps = 28
         high_noise_frac = 0.8
@@ -57,14 +81,14 @@ class ImageGeneratorServices:
         ***Output***:
         - PNG image.
         """
-        gen = torch.Generator("cuda").manual_seed(42)
+        gen = torch.Generator("cuda")
 
-  
+  # Generate seed .manual_seed(42)
         print("Seed: ", gen.seed())
         image = self.pipe(
             prompt=prompt,
-            width=512,
-            height=512,
+            width=width,
+            height=height,
             num_inference_steps=n_steps,
             guidance_scale=4,
             generator=gen,
