@@ -10,14 +10,15 @@ class ImageGeneratorServices:
       
 
         # Generate with different aspect ratios
+        # Standardized resolutions around 1MP (1024x1024) for 8GB VRAM stability
         self.aspect_ratios = {
-            "1:1": (1328, 1328),
-            "16:9": (1664, 928),
-            "9:16": (928, 1664),
-            "4:3": (1472, 1104),
-            "3:4": (1104, 1472),
-            "3:2": (1584, 1056),
-            "2:3": (1056, 1584),
+            "1:1": (1024, 1024),
+            "16:9": (1344, 768),
+            "9:16": (768, 1344),
+            "4:3": (1152, 896),
+            "3:4": (896, 1152),
+            "3:2": (1216, 832),
+            "2:3": (832, 1216),
         }
 
     def display_image_smart(filepath:str):
@@ -40,11 +41,14 @@ class ImageGeneratorServices:
         
         # Memory optimizations
         try:
-            self.pipe.to("cuda")
-            print("✅ Model cuda enabled")
-        except AttributeError:
+            # This is the most effective way to run large models on limited VRAM
+            # It loads sub-modules to GPU only when needed.
             self.pipe.enable_model_cpu_offload()
-            print("⚠️ Sequential cuda not available, moving to CPU")
+            print("✅ Model CPU offload enabled (Aggressive memory saving)")
+        except Exception as e:
+            print(f"⚠️ Could not enable CPU offload: {e}")
+            self.pipe.to("cuda")
+            print("⚠️ Moving entire model to CUDA (High VRAM usage Risk)")
 
         try:
             self.pipe.enable_vae_tiling()
@@ -53,16 +57,20 @@ class ImageGeneratorServices:
             pass
 
     def generate(self, query:str):
-        # Clear cache before starting
+        # Prevent memory accumulation from previous runs
+        import gc
+        gc.collect()
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
 
         n_steps = 28
-        high_noise_frac = 0.8
-
+        
         self.init_pipe()
 
-        width, height = self.aspect_ratios["16:9"]
+        # Conservative resolution to avoid OOM on 8GB cards
+        # 1664 x 928 is very heavy; let's try a safer 1024x1024 or similar total pixels
+        width, height = self.aspect_ratios["4:3"]
+        print(f"🎨 Generating at {width}x{height}...")
         prompt = f"""
         \n
         You are a Pixar style 3D animation character designer,
